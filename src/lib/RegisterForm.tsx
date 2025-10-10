@@ -52,10 +52,12 @@ export default function RegisterForm() {
           form.handleSubmit();
         }}
       >
+        <pre>{JSON.stringify(form.state, null, 2)}</pre>
         <form.Field name="firstName">
           {(field) => {
             return (
               <div className="mb-4">
+                <pre>{JSON.stringify(field.state.meta, null, 2)}</pre>
                 <input
                   type="text"
                   placeholder="First Name"
