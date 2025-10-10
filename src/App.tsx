@@ -1,11 +1,11 @@
-
+import RegisterForm from "./lib/RegisterForm";
 
 function App() {
   return (
     <>
-      <h1>Hello</h1>
+      <RegisterForm />
     </>
-  )
+  );
 }
 
-export default App
+export default App;
