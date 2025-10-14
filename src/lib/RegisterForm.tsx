@@ -29,7 +29,23 @@ const defaultValues: RegisterForm = {
   password: "",
   confirmPassword: "",
   address: { street: "", city: "", state: "", zipCode: "" },
-  skills: [],
+  skills: [
+    {
+      name: "HTML",
+      id: crypto.randomUUID(),
+      level: "beginner",
+    },
+    {
+      name: "CSS",
+      id: crypto.randomUUID(),
+      level: "beginner",
+    },
+    {
+      name: "JavaScript",
+      id: crypto.randomUUID(),
+      level: "beginner",
+    },
+  ],
   acceptTerms: false,
 };
 
@@ -59,7 +75,6 @@ export default function RegisterForm() {
           form.handleSubmit();
         }}
       >
-        <pre>{JSON.stringify(values, null, 2)}</pre>
         <form.Field
           name="firstName"
           listeners={{
@@ -107,8 +122,95 @@ export default function RegisterForm() {
             </>
           )}
         </form.Subscribe>
-        <button type="submit">Submit</button>
+        <form.Field name="address.street">
+          {(field) => (
+            <div className="mb-4">
+              <input
+                className="bg-black text-white border border-white p-2 w-full"
+                placeholder="Street"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            </div>
+          )}
+        </form.Field>
+        <form.Field name="skills" mode="array">
+          {(field) => {
+            return (
+              <div>
+                Skills
+                <div>
+                  {field.state.value.map((skill, index) => (
+                    <div
+                      key={skill.id}
+                      className="flex items-center mb-2 gap-2"
+                    >
+                      <span>{skill.name}</span>
+                      <form.Field name={`skills[${index}].level`}>
+                        {(subField) => (
+                          <select
+                            className="bg-black text-white border border-white p-2 w-full"
+                            value={subField.state.value}
+                            onBlur={subField.handleBlur}
+                            onChange={(e) => {
+                              subField.handleChange(e.target.value as any);
+                            }}
+                          >
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="expert">Expert</option>
+                          </select>
+                        )}
+                      </form.Field>
+                      <button
+                        className="bg-red-700 text-white p-1 ms-2"
+                        onClick={() => field.removeValue(index)}
+                      >
+                        X
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  className="bg-yellow-700 text-black p-2"
+                  onClick={() => {
+                    field.pushValue({
+                      name: `New Skill ${field.state.value.length + 1}`,
+                      id: crypto.randomUUID(),
+                      level: "beginner",
+                    });
+                  }}
+                >
+                  Add Skill
+                </button>
+              </div>
+            );
+          }}
+        </form.Field>
+        <form.Field name="acceptTerms">
+          {(field) => {
+            return (
+              <div className="mb-4 mt-4">
+                <label className="flex items-center gap-2">
+                  <input
+                    className="bg-black text-white border border-white p-2"
+                    type="checkbox"
+                    checked={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.checked)}
+                  />
+                  Accept Terms
+                </label>
+              </div>
+            );
+          }}
+        </form.Field>
+        <button className="bg-yellow-500 text-black p-2 mt-4" type="submit">
+          Submit
+        </button>
       </form>
+      <pre className="mt-10">{JSON.stringify(values, null, 2)}</pre>
     </div>
   );
 }
