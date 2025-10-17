@@ -1,4 +1,9 @@
-import { formOptions, useForm, useStore } from "@tanstack/react-form";
+import {
+  formOptions,
+  revalidateLogic,
+  useForm,
+  useStore,
+} from "@tanstack/react-form";
 
 interface RegisterForm {
   firstName: string;
@@ -59,6 +64,10 @@ export default function RegisterForm() {
     onSubmit: ({ value }) => {
       console.log(value);
     },
+    validationLogic: revalidateLogic({
+      mode: "submit",
+      modeAfterSubmission: "blur",
+    }),
     listeners: {
       onChange: ({ formApi, fieldApi }) => {
         console.log(formApi, fieldApi);
@@ -82,15 +91,7 @@ export default function RegisterForm() {
         <form.Field
           name="firstName"
           validators={{
-            onChangeAsyncDebounceMs: 500,
-            onChangeAsync: async ({ value }) => {
-              await fetch("https://jsonplaceholder.typicode.com/todos/1");
-              await new Promise((r) => setTimeout(r, 2000));
-              if (value !== "John") {
-                return "Your name must be John.";
-              }
-            },
-            onChange: ({ value }) => {
+            onDynamic: ({ value }) => {
               if (value.length < 2) {
                 return "First name must be at least 2 characters";
               }
