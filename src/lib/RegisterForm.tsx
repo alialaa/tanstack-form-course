@@ -59,6 +59,22 @@ export default function RegisterForm() {
     onSubmit: ({ value }) => {
       console.log(value);
     },
+    validators: {
+      onChange: ({ value }) => {
+        return {
+          fields: {
+            firstName: !value.firstName ? "First name is required" : undefined,
+            "address.street": !value.address.street
+              ? "Street is required"
+              : undefined,
+            "skills[0].level":
+              value.skills[0]?.level !== "expert"
+                ? "Your must be an expert"
+                : undefined,
+          },
+        };
+      },
+    },
     listeners: {
       onChange: ({ formApi, fieldApi }) => {
         console.log(formApi, fieldApi);
@@ -66,9 +82,13 @@ export default function RegisterForm() {
     },
   });
   const values = useStore(form.store, (state) => state.values);
+  const errors = useStore(form.store, (state) => state.errors);
 
   return (
     <div className="text-start max-w-[400px] p-4">
+      {errors && (
+        <p className="text-red-500 text-start mb-4">{errors.join(", ")}</p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -77,18 +97,18 @@ export default function RegisterForm() {
       >
         <form.Field
           name="firstName"
-          validators={{
-            onBlur: ({ value }) => {
-              if (value !== "John") {
-                return "Your name must be John.";
-              }
-            },
-            onChange: ({ value }) => {
-              if (value.length < 2) {
-                return "First name must be at least 2 characters";
-              }
-            },
-          }}
+          // validators={{
+          //   onBlur: ({ value }) => {
+          //     if (value !== "John") {
+          //       return "Your name must be John.";
+          //     }
+          //   },
+          //   onChange: ({ value }) => {
+          //     if (value.length < 2) {
+          //       return "First name must be at least 2 characters";
+          //     }
+          //   },
+          // }}
           listeners={{
             onChange: ({ value }) => {
               if (!value) {
@@ -100,7 +120,7 @@ export default function RegisterForm() {
           {(field) => {
             return (
               <div className="mb-4">
-                <pre>{JSON.stringify(field.state.meta, null, 2)}</pre>
+                {/* <pre>{JSON.stringify(field.state.meta, null, 2)}</pre> */}
                 <input
                   type="text"
                   placeholder="First Name"
@@ -149,6 +169,11 @@ export default function RegisterForm() {
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
+              {!field.state.meta.isValid && (
+                <div className="text-red-500 mt-2" role="alert">
+                  {field.state.meta.errors.join(", ")}
+                </div>
+              )}
             </div>
           )}
         </form.Field>
@@ -166,18 +191,25 @@ export default function RegisterForm() {
                       <span>{skill.name}</span>
                       <form.Field name={`skills[${index}].level`}>
                         {(subField) => (
-                          <select
-                            className="bg-black text-white border border-white p-2 w-full"
-                            value={subField.state.value}
-                            onBlur={subField.handleBlur}
-                            onChange={(e) => {
-                              subField.handleChange(e.target.value as any);
-                            }}
-                          >
-                            <option value="beginner">Beginner</option>
-                            <option value="intermediate">Intermediate</option>
-                            <option value="expert">Expert</option>
-                          </select>
+                          <>
+                            <select
+                              className="bg-black text-white border border-white p-2 w-full"
+                              value={subField.state.value}
+                              onBlur={subField.handleBlur}
+                              onChange={(e) => {
+                                subField.handleChange(e.target.value as any);
+                              }}
+                            >
+                              <option value="beginner">Beginner</option>
+                              <option value="intermediate">Intermediate</option>
+                              <option value="expert">Expert</option>
+                            </select>
+                            {!subField.state.meta.isValid && (
+                              <div className="text-red-500 mt-2" role="alert">
+                                {subField.state.meta.errors.join(", ")}
+                              </div>
+                            )}
+                          </>
                         )}
                       </form.Field>
                       <button
