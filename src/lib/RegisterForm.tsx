@@ -77,6 +77,18 @@ export default function RegisterForm() {
       >
         <form.Field
           name="firstName"
+          validators={{
+            onBlur: ({ value }) => {
+              if (value !== "John") {
+                return "Your name must be John.";
+              }
+            },
+            onChange: ({ value }) => {
+              if (value.length < 2) {
+                return "First name must be at least 2 characters";
+              }
+            },
+          }}
           listeners={{
             onChange: ({ value }) => {
               if (!value) {
@@ -88,7 +100,7 @@ export default function RegisterForm() {
           {(field) => {
             return (
               <div className="mb-4">
-                {/* <pre>{JSON.stringify(field.state.meta, null, 2)}</pre> */}
+                <pre>{JSON.stringify(field.state.meta, null, 2)}</pre>
                 <input
                   type="text"
                   placeholder="First Name"
@@ -97,6 +109,11 @@ export default function RegisterForm() {
                   onChange={(e) => field.handleChange(e.target.value)}
                   onBlur={field.handleBlur}
                 />
+                {!field.state.meta.isValid && (
+                  <div className="text-red-500 mt-2" role="alert">
+                    {field.state.meta.errors.join(", ")}
+                  </div>
+                )}
               </div>
             );
           }}
@@ -206,9 +223,17 @@ export default function RegisterForm() {
             );
           }}
         </form.Field>
-        <button className="bg-yellow-500 text-black p-2 mt-4" type="submit">
-          Submit
-        </button>
+        <form.Subscribe selector={(state) => state.canSubmit}>
+          {(canSubmit) => (
+            <button
+              disabled={!canSubmit}
+              className="bg-yellow-500 text-black p-2 mt-4 disabled:opacity-40 disabled:cursor-not-allowed"
+              type="submit"
+            >
+              Submit
+            </button>
+          )}
+        </form.Subscribe>
       </form>
       <pre className="mt-10">{JSON.stringify(values, null, 2)}</pre>
     </div>
