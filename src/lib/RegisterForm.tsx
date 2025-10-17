@@ -59,22 +59,6 @@ export default function RegisterForm() {
     onSubmit: ({ value }) => {
       console.log(value);
     },
-    validators: {
-      onChange: ({ value }) => {
-        return {
-          fields: {
-            firstName: !value.firstName ? "First name is required" : undefined,
-            "address.street": !value.address.street
-              ? "Street is required"
-              : undefined,
-            "skills[0].level":
-              value.skills[0]?.level !== "expert"
-                ? "Your must be an expert"
-                : undefined,
-          },
-        };
-      },
-    },
     listeners: {
       onChange: ({ formApi, fieldApi }) => {
         console.log(formApi, fieldApi);
@@ -97,18 +81,21 @@ export default function RegisterForm() {
       >
         <form.Field
           name="firstName"
-          // validators={{
-          //   onBlur: ({ value }) => {
-          //     if (value !== "John") {
-          //       return "Your name must be John.";
-          //     }
-          //   },
-          //   onChange: ({ value }) => {
-          //     if (value.length < 2) {
-          //       return "First name must be at least 2 characters";
-          //     }
-          //   },
-          // }}
+          validators={{
+            onChangeAsyncDebounceMs: 500,
+            onChangeAsync: async ({ value }) => {
+              await fetch("https://jsonplaceholder.typicode.com/todos/1");
+              await new Promise((r) => setTimeout(r, 2000));
+              if (value !== "John") {
+                return "Your name must be John.";
+              }
+            },
+            onChange: ({ value }) => {
+              if (value.length < 2) {
+                return "First name must be at least 2 characters";
+              }
+            },
+          }}
           listeners={{
             onChange: ({ value }) => {
               if (!value) {
@@ -120,7 +107,7 @@ export default function RegisterForm() {
           {(field) => {
             return (
               <div className="mb-4">
-                {/* <pre>{JSON.stringify(field.state.meta, null, 2)}</pre> */}
+                <pre>{JSON.stringify(field.state.meta, null, 2)}</pre>
                 <input
                   type="text"
                   placeholder="First Name"
