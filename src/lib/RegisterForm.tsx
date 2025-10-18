@@ -58,10 +58,10 @@ const defaultValues: z.infer<typeof formSchema> = {
   firstName: "",
   lastName: "",
   age: undefined,
-  email: "",
+  // email: "",
   password: "",
   confirmPassword: "",
-  address: { street: "", city: "", state: "", zipCode: "" },
+  address: { street: "" },
   skills: [
     {
       name: "HTML",
@@ -89,8 +89,10 @@ const formOpts = formOptions({
 export default function RegisterForm() {
   const form = useForm({
     ...formOpts,
-    onSubmit: ({ value }) => {
+    onSubmit: ({ value, meta }) => {
       console.log(value);
+      console.log(formSchema.parse(value));
+      console.log(meta);
     },
     validators: {
       onDynamic: formSchema,
@@ -99,11 +101,6 @@ export default function RegisterForm() {
       mode: "submit",
       modeAfterSubmission: "blur",
     }),
-    listeners: {
-      onChange: ({ formApi, fieldApi }) => {
-        console.log(formApi, fieldApi);
-      },
-    },
   });
   const values = useStore(form.store, (state) => state.values);
   const errors = useStore(form.store, (state) => state.errors);
@@ -114,7 +111,7 @@ export default function RegisterForm() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          form.handleSubmit();
+          form.handleSubmit({ key: "value" });
         }}
       >
         <form.Field
@@ -343,13 +340,24 @@ export default function RegisterForm() {
         </form.Field>
         <form.Subscribe selector={(state) => state.canSubmit}>
           {(canSubmit) => (
-            <button
-              disabled={!canSubmit}
-              className="bg-yellow-500 text-black p-2 mt-4 disabled:opacity-40 disabled:cursor-not-allowed"
-              type="submit"
-            >
-              Submit
-            </button>
+            <div>
+              <button
+                disabled={!canSubmit}
+                className="bg-yellow-500 text-black p-2 mt-4 disabled:opacity-40 disabled:cursor-not-allowed"
+                type="submit"
+                onClick={() => form.handleSubmit({ submitAction: "save" })}
+              >
+                Save
+              </button>
+              <button
+                disabled={!canSubmit}
+                className="bg-yellow-500 text-black p-2 mt-4 disabled:opacity-40 disabled:cursor-not-allowed"
+                type="submit"
+                onClick={() => form.handleSubmit({ submitAction: "goback" })}
+              >
+                Save & Go back
+              </button>
+            </div>
           )}
         </form.Subscribe>
       </form>
