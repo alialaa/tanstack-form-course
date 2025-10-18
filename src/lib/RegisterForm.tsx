@@ -6,46 +6,54 @@ import {
 } from "@tanstack/react-form";
 import * as z from "zod";
 
-const formSchema = z.object({
-  firstName: z
-    .string()
-    .min(2, "First name should be at least 2 characters.")
-    .max(50),
-  lastName: z
-    .string()
-    .min(2, "Last name should be at least 2 characters.")
-    .max(50),
-  age: z
-    .number()
-    .min(18, "You must be at least 18 years old.")
-    .max(120, "Age must be less than 120.")
-    .optional(),
-  acceptTerms: z.boolean().refine((val) => val === true, {
-    message: "You must accept the terms and conditions.",
-  }),
-  email: z.email("Invalid email address.").optional(),
-  password: z.string().min(6, "Password should be at least 6 characters."),
-  confirmPassword: z.string(),
-  address: z.object({
-    street: z.string().min(5, "Street should be at least 5 characters."),
-    city: z.string().min(2, "City should be at least 2 characters.").optional(),
-    state: z
+const formSchema = z
+  .object({
+    firstName: z
       .string()
-      .min(2, "State should be at least 2 characters.")
-      .optional(),
-    zipCode: z
+      .min(2, "First name should be at least 2 characters.")
+      .max(50),
+    lastName: z
       .string()
-      .min(5, "Zip Code should be at least 5 characters.")
+      .min(2, "Last name should be at least 2 characters.")
+      .max(50),
+    age: z
+      .number()
+      .min(18, "You must be at least 18 years old.")
+      .max(120, "Age must be less than 120.")
       .optional(),
-  }),
-  skills: z.array(
-    z.object({
-      name: z.string(),
-      id: z.string(),
-      level: z.enum(["beginner", "intermediate", "expert"]),
-    })
-  ),
-});
+    acceptTerms: z.boolean().refine((val) => val === true, {
+      message: "You must accept the terms and conditions.",
+    }),
+    email: z.email("Invalid email address.").optional(),
+    password: z.string().min(6, "Password should be at least 6 characters."),
+    confirmPassword: z.string(),
+    address: z.object({
+      street: z.string().min(5, "Street should be at least 5 characters."),
+      city: z
+        .string()
+        .min(2, "City should be at least 2 characters.")
+        .optional(),
+      state: z
+        .string()
+        .min(2, "State should be at least 2 characters.")
+        .optional(),
+      zipCode: z
+        .string()
+        .min(5, "Zip Code should be at least 5 characters.")
+        .optional(),
+    }),
+    skills: z.array(
+      z.object({
+        name: z.string(),
+        id: z.string(),
+        level: z.enum(["beginner", "intermediate", "expert"]),
+      })
+    ),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    error: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 const defaultValues: z.infer<typeof formSchema> = {
   firstName: "",
   lastName: "",
@@ -85,7 +93,7 @@ export default function RegisterForm() {
       console.log(value);
     },
     validators: {
-      onChange: formSchema,
+      onDynamic: formSchema,
     },
     validationLogic: revalidateLogic({
       mode: "submit",
@@ -111,6 +119,18 @@ export default function RegisterForm() {
       >
         <form.Field
           name="firstName"
+          validators={{
+            onChangeAsyncDebounceMs: 500,
+            onChangeAsync: z.string().refine(
+              async (value) => {
+                await new Promise((r) => setTimeout(r, 1000));
+                return value !== "John";
+              },
+              {
+                error: "First name cannot be John (async check).",
+              }
+            ),
+          }}
           listeners={{
             onChange: ({ value }) => {
               if (!value) {
