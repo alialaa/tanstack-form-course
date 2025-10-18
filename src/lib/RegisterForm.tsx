@@ -4,29 +4,49 @@ import {
   useForm,
   useStore,
 } from "@tanstack/react-form";
+import * as z from "zod";
 
-interface RegisterForm {
-  firstName: string;
-  lastName: string;
-  age: number | undefined;
-  email: string;
-  password: string;
-  confirmPassword: string;
-  address: {
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string;
-  };
-  skills: Array<{
-    name: string;
-    id: string;
-    level: "beginner" | "intermediate" | "expert";
-  }>;
-  acceptTerms: boolean;
-}
-
-const defaultValues: RegisterForm = {
+const formSchema = z.object({
+  firstName: z
+    .string()
+    .min(2, "First name should be at least 2 characters.")
+    .max(50),
+  lastName: z
+    .string()
+    .min(2, "Last name should be at least 2 characters.")
+    .max(50),
+  age: z
+    .number()
+    .min(18, "You must be at least 18 years old.")
+    .max(120, "Age must be less than 120.")
+    .optional(),
+  acceptTerms: z.boolean().refine((val) => val === true, {
+    message: "You must accept the terms and conditions.",
+  }),
+  email: z.email("Invalid email address.").optional(),
+  password: z.string().min(6, "Password should be at least 6 characters."),
+  confirmPassword: z.string(),
+  address: z.object({
+    street: z.string().min(5, "Street should be at least 5 characters."),
+    city: z.string().min(2, "City should be at least 2 characters.").optional(),
+    state: z
+      .string()
+      .min(2, "State should be at least 2 characters.")
+      .optional(),
+    zipCode: z
+      .string()
+      .min(5, "Zip Code should be at least 5 characters.")
+      .optional(),
+  }),
+  skills: z.array(
+    z.object({
+      name: z.string(),
+      id: z.string(),
+      level: z.enum(["beginner", "intermediate", "expert"]),
+    })
+  ),
+});
+const defaultValues: z.infer<typeof formSchema> = {
   firstName: "",
   lastName: "",
   age: undefined,
@@ -64,6 +84,9 @@ export default function RegisterForm() {
     onSubmit: ({ value }) => {
       console.log(value);
     },
+    validators: {
+      onChange: formSchema,
+    },
     validationLogic: revalidateLogic({
       mode: "submit",
       modeAfterSubmission: "blur",
@@ -79,9 +102,7 @@ export default function RegisterForm() {
 
   return (
     <div className="text-start max-w-[400px] p-4">
-      {errors && (
-        <p className="text-red-500 text-start mb-4">{errors.join(", ")}</p>
-      )}
+      {/* {JSON.stringify(errors)} */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -90,13 +111,6 @@ export default function RegisterForm() {
       >
         <form.Field
           name="firstName"
-          validators={{
-            onDynamic: ({ value }) => {
-              if (value.length < 2) {
-                return "First name must be at least 2 characters";
-              }
-            },
-          }}
           listeners={{
             onChange: ({ value }) => {
               if (!value) {
@@ -108,7 +122,7 @@ export default function RegisterForm() {
           {(field) => {
             return (
               <div className="mb-4">
-                <pre>{JSON.stringify(field.state.meta, null, 2)}</pre>
+                {/* <pre>{JSON.stringify(field.state.meta, null, 2)}</pre> */}
                 <input
                   type="text"
                   placeholder="First Name"
@@ -119,7 +133,9 @@ export default function RegisterForm() {
                 />
                 {!field.state.meta.isValid && (
                   <div className="text-red-500 mt-2" role="alert">
-                    {field.state.meta.errors.join(", ")}
+                    {field.state.meta.errors
+                      .map((error) => error?.message)
+                      .join(", ")}
                   </div>
                 )}
               </div>
@@ -140,6 +156,13 @@ export default function RegisterForm() {
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
                       />
+                      {!field.state.meta.isValid && (
+                        <div className="text-red-500 mt-2" role="alert">
+                          {field.state.meta.errors
+                            .map((error) => error?.message)
+                            .join(", ")}
+                        </div>
+                      )}
                     </div>
                   )}
                 </form.Field>
@@ -159,7 +182,9 @@ export default function RegisterForm() {
               />
               {!field.state.meta.isValid && (
                 <div className="text-red-500 mt-2" role="alert">
-                  {field.state.meta.errors.join(", ")}
+                  {field.state.meta.errors
+                    .map((error) => error?.message)
+                    .join(", ")}
                 </div>
               )}
             </div>
@@ -176,22 +201,18 @@ export default function RegisterForm() {
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
+              {!field.state.meta.isValid && (
+                <div className="text-red-500 mt-2" role="alert">
+                  {field.state.meta.errors
+                    .map((error) => error?.message)
+                    .join(", ")}
+                </div>
+              )}
             </div>
           )}
         </form.Field>
 
-        <form.Field
-          name="confirmPassword"
-          validators={{
-            onChangeListenTo: ["password"],
-            onChange: ({ value, fieldApi }) => {
-              if (value !== fieldApi.form.getFieldValue("password")) {
-                return "Passwords do not match";
-              }
-              return undefined;
-            },
-          }}
-        >
+        <form.Field name="confirmPassword">
           {(field) => (
             <div className="mb-4">
               <input
@@ -204,7 +225,9 @@ export default function RegisterForm() {
               />
               {!field.state.meta.isValid && (
                 <div className="text-red-500 mt-2" role="alert">
-                  {field.state.meta.errors.join(", ")}
+                  {field.state.meta.errors
+                    .map((error) => error?.message)
+                    .join(", ")}
                 </div>
               )}
             </div>
@@ -238,9 +261,11 @@ export default function RegisterForm() {
                               <option value="intermediate">Intermediate</option>
                               <option value="expert">Expert</option>
                             </select>
-                            {!subField.state.meta.isValid && (
+                            {!field.state.meta.isValid && (
                               <div className="text-red-500 mt-2" role="alert">
-                                {subField.state.meta.errors.join(", ")}
+                                {field.state.meta.errors
+                                  .map((error) => error?.message)
+                                  .join(", ")}
                               </div>
                             )}
                           </>
@@ -285,6 +310,13 @@ export default function RegisterForm() {
                   />
                   Accept Terms
                 </label>
+                {!field.state.meta.isValid && (
+                  <div className="text-red-500 mt-2" role="alert">
+                    {field.state.meta.errors
+                      .map((error) => error?.message)
+                      .join(", ")}
+                  </div>
+                )}
               </div>
             );
           }}
