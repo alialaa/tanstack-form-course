@@ -11,10 +11,12 @@ export default function TextInput({
   label,
   description,
   id,
+  type = "text",
 }: {
   label: string;
   id: string;
   description?: string;
+  type?: string;
 }) {
   const field = useFieldContext<string>();
   return (
@@ -22,7 +24,7 @@ export default function TextInput({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
-        type="text"
+        type={type}
         placeholder={label}
         value={field.state.value}
         onBlur={field.handleBlur}

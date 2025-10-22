@@ -1,25 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Field,
-  FieldContent,
   FieldDescription,
-  FieldError,
   FieldGroup,
-  FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { revalidateLogic, useForm } from "@tanstack/react-form";
-import * as z from "zod";
+import { revalidateLogic } from "@tanstack/react-form";
 import { registerFormOpts, registerFormSchema } from "./shared";
 import { useAppForm } from "@/hooks/form";
 
@@ -72,82 +58,44 @@ export default function RegisterForm() {
             )}
           </form.AppField>
 
-          <form.Field name="address.street">
-            {(field) => (
-              <Field>
-                <FieldLabel htmlFor="address.street">Street</FieldLabel>
-                <Input
-                  id="address.street"
-                  type="text"
-                  placeholder="Street"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
+          <form.AppField name="address.street">
+            {(field) => {
+              return (
+                <field.TextInput
+                  label="Street"
+                  id="addressStreet"
+                  description="Some Description"
                 />
-                <FieldDescription>Your street address.</FieldDescription>
-                {!field.state.meta.isValid && (
-                  <FieldError>
-                    {field.state.meta.errors
-                      .map((error) => error?.message)
-                      .join(", ")}
-                  </FieldError>
-                )}
-              </Field>
-            )}
-          </form.Field>
-          <form.Field name="password">
-            {(field) => (
-              <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Input
+              );
+            }}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => {
+              return (
+                <field.TextInput
+                  label="Password"
                   id="password"
                   type="password"
-                  placeholder="Password"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
+                  description="Your password (must be at least 8 characters long)"
                 />
-                <FieldDescription>
-                  Your password (must be at least 8 characters long).
-                </FieldDescription>
-                {!field.state.meta.isValid && (
-                  <FieldError>
-                    {field.state.meta.errors
-                      .map((error) => error?.message)
-                      .join(", ")}
-                  </FieldError>
-                )}
-              </Field>
-            )}
-          </form.Field>
+              );
+            }}
+          </form.AppField>
 
-          <form.Field name="confirmPassword">
-            {(field) => (
-              <Field>
-                <FieldLabel htmlFor="confirmPassword">
-                  Confirm Password
-                </FieldLabel>
-                <Input
+          <form.AppField name="confirmPassword">
+            {(field) => {
+              return (
+                <field.TextInput
+                  label="Confirm Password"
                   id="confirmPassword"
                   type="password"
-                  placeholder="Confirm Password"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
+                  description="Confirm your password."
                 />
-                <FieldDescription>Confirm your password.</FieldDescription>
-                {!field.state.meta.isValid && (
-                  <FieldError>
-                    {field.state.meta.errors
-                      .map((error) => error?.message)
-                      .join(", ")}
-                  </FieldError>
-                )}
-              </Field>
-            )}
-          </form.Field>
+              );
+            }}
+          </form.AppField>
 
-          <form.Field name="skills" mode="array">
+          <form.AppField name="skills" mode="array">
             {(field) => {
               return (
                 <FieldSet>
@@ -158,60 +106,29 @@ export default function RegisterForm() {
                   <FieldGroup>
                     {field.state.value.map((skill, index) => {
                       return (
-                        <div key={skill.id}>
-                          <form.Field
+                        <div key={skill.id} className="p-4 bg-gray-900 rounded">
+                          <p className="mb-4 font-bold">{skill.name}</p>
+                          <form.AppField
                             key={index}
                             name={`skills[${index}].level`}
                           >
                             {(subField) => {
                               return (
-                                <Field>
-                                  <div className="flex  gap-2 ">
-                                    <FieldLabel>{skill.name}</FieldLabel>
-                                    <Select
-                                      value={subField.state.value}
-                                      onValueChange={(value) =>
-                                        subField.handleChange(value as any)
-                                      }
-                                    >
-                                      <SelectTrigger
-                                        onBlur={subField.handleBlur}
-                                      >
-                                        <SelectValue placeholder="Choose department" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="beginner">
-                                          Beginner
-                                        </SelectItem>
-                                        <SelectItem value="intermediate">
-                                          Intermediate
-                                        </SelectItem>
-                                        <SelectItem value="expert">
-                                          Expert
-                                        </SelectItem>
-                                      </SelectContent>
-                                    </Select>
-
-                                    <Button
-                                      variant="destructive"
-                                      type="button"
-                                      onClick={() => field.removeValue(index)}
-                                    >
-                                      Remove
-                                    </Button>
-                                  </div>
-
-                                  {!field.state.meta.isValid && (
-                                    <FieldError>
-                                      {field.state.meta.errors
-                                        .map((error) => error?.message)
-                                        .join(", ")}
-                                    </FieldError>
-                                  )}
-                                </Field>
+                                <subField.Select
+                                  label="Skill Level"
+                                  id={`skills-${index}-level`}
+                                />
                               );
                             }}
-                          </form.Field>
+                          </form.AppField>
+                          <Button
+                            className="mt-2"
+                            variant="destructive"
+                            type="button"
+                            onClick={() => field.removeValue(index)}
+                          >
+                            Remove
+                          </Button>
                         </div>
                       );
                     })}
@@ -232,36 +149,12 @@ export default function RegisterForm() {
                 </FieldSet>
               );
             }}
-          </form.Field>
-          <form.Field name="acceptTerms">
+          </form.AppField>
+          <form.AppField name="acceptTerms">
             {(field) => {
-              return (
-                <Field>
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      checked={field.state.value}
-                      onCheckedChange={(checked) =>
-                        field.handleChange(checked === true)
-                      }
-                      onBlur={field.handleBlur}
-                    />
-                    <FieldContent>
-                      <FieldLabel htmlFor="finder-pref-9k2-sync-folders-nep">
-                        Accept Terms
-                      </FieldLabel>
-                    </FieldContent>
-                  </div>
-                  {!field.state.meta.isValid && (
-                    <FieldError>
-                      {field.state.meta.errors
-                        .map((error) => error?.message)
-                        .join(", ")}
-                    </FieldError>
-                  )}
-                </Field>
-              );
+              return <field.Checkbox id="acceptTerms" label="Accept Terms" />;
             }}
-          </form.Field>
+          </form.AppField>
           <form.Subscribe selector={(state) => state.canSubmit}>
             {(canSubmit) => (
               <div>
