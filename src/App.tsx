@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import RegisterForm from "./lib/register-form/RegisterForm";
 
 function App() {
   return (
     <>
-      <RegisterForm />
+      <Suspense fallback={<p>Loading...</p>}>
+        <RegisterForm />
+      </Suspense>
     </>
   );
 }
