@@ -1,4 +1,4 @@
-import RegisterForm from "./lib/RegisterForm";
+import RegisterForm from "./lib/register-form/RegisterForm";
 
 function App() {
   return (
