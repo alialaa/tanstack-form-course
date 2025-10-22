@@ -50,83 +50,28 @@ export default function RegisterForm() {
         }}
       >
         <FieldGroup>
-          <form.Field
-            name="firstName"
-            validators={{
-              onChangeAsyncDebounceMs: 500,
-              onChangeAsync: z.string().refine(
-                async (value) => {
-                  await new Promise((r) => setTimeout(r, 1000));
-                  return value !== "John";
-                },
-                {
-                  error: "First name cannot be John (async check).",
-                }
-              ),
-            }}
-            listeners={{
-              onChange: ({ value }) => {
-                if (!value) {
-                  form.setFieldValue("lastName", "");
-                }
-              },
-            }}
-          >
+          <form.AppField name="firstName">
             {(field) => {
               return (
-                <Field>
-                  <FieldLabel htmlFor="firstName">First Name</FieldLabel>
-                  <Input
-                    id="firstName"
-                    type="text"
-                    placeholder="John Doe"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  <FieldDescription>Your First Name.</FieldDescription>
-                  {!field.state.meta.isValid && (
-                    <FieldError>
-                      {field.state.meta.errors
-                        .map((error) => error?.message)
-                        .join(", ")}
-                    </FieldError>
-                  )}
-                </Field>
+                <field.TextInput
+                  id="firstName"
+                  label="First Name"
+                  description="Your First Name"
+                />
               );
             }}
-          </form.Field>
-          <form.Subscribe selector={(state) => state.values.firstName}>
-            {(firstName) => (
-              <>
-                {firstName && (
-                  <form.Field name="lastName">
-                    {(field) => (
-                      <Field>
-                        <FieldLabel htmlFor="lastName">Last Name</FieldLabel>
-                        <Input
-                          id="lastName"
-                          type="text"
-                          placeholder="Last Name"
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                        />
-                        <FieldDescription>Your last name.</FieldDescription>
-                        {!field.state.meta.isValid && (
-                          <FieldError>
-                            {field.state.meta.errors
-                              .map((error) => error?.message)
-                              .join(", ")}
-                          </FieldError>
-                        )}
-                      </Field>
-                    )}
-                  </form.Field>
-                )}
-              </>
+          </form.AppField>
+
+          <form.AppField name="lastName">
+            {(field) => (
+              <field.TextInput
+                id="lastName"
+                label="Last Name"
+                description="Your Last Name"
+              />
             )}
-          </form.Subscribe>
+          </form.AppField>
+
           <form.Field name="address.street">
             {(field) => (
               <Field>
