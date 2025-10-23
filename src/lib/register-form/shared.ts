@@ -1,3 +1,4 @@
+import { passwordsSchema } from "@/components/form/PasswordFields";
 import { formOptions } from "@tanstack/react-form";
 import * as z from "zod";
 
@@ -20,8 +21,8 @@ export const registerFormSchema = z
       message: "You must accept the terms and conditions.",
     }),
     email: z.email("Invalid email address.").optional(),
-    password: z.string().min(6, "Password should be at least 6 characters."),
-    confirmPassword: z.string(),
+    // password: z.string().min(6, "Password should be at least 6 characters."),
+    // confirmPassword: z.string(),
     address: z.object({
       street: z.string().min(5, "Street should be at least 5 characters."),
       city: z
@@ -45,10 +46,11 @@ export const registerFormSchema = z
       })
     ),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    error: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+  .and(passwordsSchema);
+// .refine((data) => data.password === data.confirmPassword, {
+//   error: "Passwords do not match",
+//   path: ["confirmPassword"],
+// });
 export const defaultValues: z.infer<typeof registerFormSchema> = {
   firstName: "",
   lastName: "",

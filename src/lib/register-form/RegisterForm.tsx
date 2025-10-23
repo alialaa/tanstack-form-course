@@ -9,6 +9,7 @@ import { revalidateLogic } from "@tanstack/react-form";
 import { registerFormOpts, registerFormSchema } from "./shared";
 import { useAppForm } from "@/hooks/form";
 import { RegisterSkills } from "./RegisterSkills";
+import { PasswordFields } from "@/components/form/PasswordFields";
 
 export default function RegisterForm() {
   const form = useAppForm({
@@ -71,31 +72,14 @@ export default function RegisterForm() {
                 );
               }}
             </form.AppField>
-            <form.AppField name="password">
-              {(field) => {
-                return (
-                  <field.TextInput
-                    label="Password"
-                    id="password"
-                    type="password"
-                    description="Your password (must be at least 8 characters long)"
-                  />
-                );
-              }}
-            </form.AppField>
 
-            <form.AppField name="confirmPassword">
-              {(field) => {
-                return (
-                  <field.TextInput
-                    label="Confirm Password"
-                    id="confirmPassword"
-                    type="password"
-                    description="Confirm your password."
-                  />
-                );
+            <PasswordFields
+              form={form}
+              fields={{
+                password: "password",
+                confirmPassword: "confirmPassword",
               }}
-            </form.AppField>
+            />
 
             <RegisterSkills form={form} />
 
